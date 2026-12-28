@@ -1330,7 +1330,7 @@ input[type="range"]::-webkit-slider-thumb{
     if(spaceDown&&voices[n]){
       sustained[n]=1;
       els[n].classList.remove('down');
-      stopNoteVisual(n);
+      releaseNoteVisual(n);
       return;
     }
     realOff(n);
