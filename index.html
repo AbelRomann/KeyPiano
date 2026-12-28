@@ -156,6 +156,8 @@ body{
 
 .top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .pill-btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
   display:inline-flex;
   align-items:center;
   gap:7px;
@@ -578,6 +580,8 @@ input[type="range"]::-webkit-slider-thumb{
 .switch input:checked+span::after{transform:translateX(16px)}
 
 .btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -1558,11 +1562,14 @@ body{
   });
   syncNotSeg();
 
-  /* Blur interactive controls so keyboard keeps playing */
+  /* Keep touch controls responsive without stealing focus on tap.
+     Blurring immediately after a touch click can cancel/suppress follow-up
+     interactions on some mobile browsers. */
   document.querySelectorAll('button,select,input[type="range"]').forEach(function(el){
     if(el.type==='text')return;
-    el.addEventListener('click',function(){el.blur()});
-    el.addEventListener('change',function(){el.blur()});
+    el.addEventListener('change',function(){
+      if(el.tagName==='SELECT' || el.type==='range') el.blur();
+    });
   });
 
   /* Presets & Backup */
