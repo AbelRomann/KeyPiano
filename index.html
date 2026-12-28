@@ -1086,6 +1086,15 @@ input[type="range"]::-webkit-slider-thumb{
     }
   }
 
+  function stopNoteVisual(n){
+    var rib=activeRibbons[n];
+    if(rib){
+      var i=ribbons.indexOf(rib);
+      if(i!==-1)ribbons.splice(i,1);
+      delete activeRibbons[n];
+    }
+  }
+
   function roundRect(ctx,x,y,w,h,r){
     var rr=Math.min(r, w/2, Math.abs(h)/2);
     ctx.beginPath();
@@ -1318,7 +1327,12 @@ input[type="range"]::-webkit-slider-thumb{
     o.connect(g);g.connect(master);o.start();voices[n]={o:o,g:g};els[n].classList.add('down');
   }
   function off(n){
-    if(spaceDown&&voices[n]){sustained[n]=1;els[n].classList.remove('down');return}
+    if(spaceDown&&voices[n]){
+      sustained[n]=1;
+      els[n].classList.remove('down');
+      stopNoteVisual(n);
+      return;
+    }
     realOff(n);
   }
   function realOff(n){
