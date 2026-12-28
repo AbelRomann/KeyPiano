@@ -667,6 +667,34 @@ input[type="range"]::-webkit-slider-thumb{
 
 #bk{display:none;flex-direction:column;gap:8px}
 #bkt{min-height:92px;resize:vertical;font:11.5px/1.4 ui-monospace,Consolas,monospace}
+
+/* KeyPiano refinement: minimal interface */
+body{
+  background:var(--bg);
+}
+.topbar{padding:12px 18px}
+.card,.panel,.group{
+  box-shadow:0 10px 32px rgba(0,0,0,.16);
+}
+.w{
+  box-shadow:0 2px 5px rgba(0,0,0,.16);
+  border-color:rgba(15,20,35,.22);
+  transition:transform .07s ease,background .1s ease,box-shadow .1s ease;
+}
+.w.down{
+  background:linear-gradient(180deg,#e8edf5 0%,#dce3ee 100%);
+  box-shadow:inset 0 2px 5px rgba(15,20,35,.16);
+}
+.b{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 7px rgba(0,0,0,.35);
+  transition:transform .07s ease,filter .1s ease;
+}
+.b.down{
+  background:linear-gradient(180deg,#dfe5ef 0%,#cbd4e2 100%);
+  box-shadow:inset 0 2px 5px rgba(15,20,35,.2);
+}
+:root[data-theme="light"] .w.down{background:#e6ebf4}
+:root[data-theme="light"] .b.down{background:#dce3ef}
 </style>
 </head>
 <body>
@@ -1056,22 +1084,22 @@ input[type="range"]::-webkit-slider-thumb{
 
     rings.push({
       x:kr.cx, y:kr.y+2, r:barW*0.35, maxR:barW*2.2,
-      hue:NOTE_HUE, alpha:0.65
+      hue:NOTE_HUE, alpha:0.34
     });
 
     if(fxMode!=='bars'){
-      var count=o.black?12:16;
+      var count=o.black?4:6;
       for(var i=0;i<count;i++){
         var angle = -Math.PI/2 + (Math.random()-0.5)*1.25;
-        var speed = 45 + Math.random()*135;
+        var speed = 28 + Math.random()*72;
         particles.push({
           x:kr.cx + (Math.random()-0.5)*barW*0.8,
           y:kr.y,
           vx:Math.cos(angle)*speed,
           vy:Math.sin(angle)*speed,
-          r:1.5 + Math.random()*2.8,
+          r:0.8 + Math.random()*1.5,
           life:0,
-          maxLife:0.75 + Math.random()*0.95,
+          maxLife:0.45 + Math.random()*0.55,
           hue:NOTE_HUE
         });
       }
@@ -1147,16 +1175,16 @@ input[type="range"]::-webkit-slider-thumb{
       rb.topY-=riseSpeed*dt;
       if(!rb.held){
         rb.bottomY-=riseSpeed*dt;
-      }else if(fxMode!=='bars' && Math.random()<dt*11){
+      }else if(fxMode!=='bars' && Math.random()<dt*4){
         // gentle rising shimmer embers while held
         particles.push({
           x:rb.cx + (Math.random()-0.5)*rb.w*0.8,
           y:rb.bottomY - 4,
           vx:(Math.random()-0.5)*18,
           vy:-75 - Math.random()*90,
-          r:1.1 + Math.random()*1.8,
+          r:0.7 + Math.random()*1.1,
           life:0,
-          maxLife:0.55 + Math.random()*0.65,
+          maxLife:0.4 + Math.random()*0.45,
           hue:NOTE_HUE
         });
       }
@@ -1207,12 +1235,12 @@ input[type="range"]::-webkit-slider-thumb{
     for(var r=rings.length-1;r>=0;r--){
       var rg=rings[r];
       rg.r += (rg.maxR - rg.r)*dt*7;
-      rg.alpha -= dt*1.9;
+      rg.alpha -= dt*2.3;
       if(rg.alpha <= 0.01){rings.splice(r,1);continue}
       c2d.save();
       c2d.strokeStyle='#ffffff';
       c2d.shadowBlur=0;
-      c2d.lineWidth=Math.max(0.1, 2.5*(rg.alpha/0.65));
+      c2d.lineWidth=Math.max(0.1, 1.5*(rg.alpha/0.34));
       c2d.beginPath();
       c2d.ellipse(rg.x, rg.y, rg.r, rg.r*0.26, 0, 0, Math.PI*2);
       c2d.stroke();
@@ -1251,14 +1279,14 @@ input[type="range"]::-webkit-slider-thumb{
       ctx=new C();
       master=ctx.createGain();
       master.connect(ctx.destination);
-      var rv=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*2.6),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+      var rv=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*1.8),ir=ctx.createBuffer(2,len,ctx.sampleRate);
       for(var c=0;c<2;c++){
         var ch=ir.getChannelData(c);
-        for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);
+        for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.8);
       }
       rv.buffer=ir;
       wet=ctx.createGain();
-      wet.gain.value=document.getElementById('rev').checked?.4:0;
+      wet.gain.value=document.getElementById('rev').checked?.22:0;
       master.connect(rv);rv.connect(wet);wet.connect(ctx.destination);
     }
     if(unlock!==false && ctx.state==='suspended'){
